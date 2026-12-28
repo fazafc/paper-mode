@@ -2,15 +2,15 @@
 """Periksa jejak bukti naskah. cek.py <folder> [--final]; keluar 1 kalau ada ERROR.
 
 ERROR: sitasi tidak terdaftar atau belum dibaca, angka di Hasil dan Abstrak tanpa asal, berkas asal hilang,
-       klaim tanpa bukti, aturan pengguna. Dengan --final juga: bagian, persetujuan, pernyataan, KONFIRMASI,
+       klaim tanpa bukti, kutipan partisipan yang tidak ada di transkrip, aturan pengguna. Dengan --final juga: bagian, persetujuan, pernyataan, KONFIRMASI,
        dan batas kata.
-WARN:  hanya abstrak yang dibaca, kata yang terlalu kuat, klaim tanpa batas, sumber tidak dipakai.
+WARN:  hanya abstrak yang dibaca, kata yang terlalu kuat, klaim tanpa batas atau tandingan, sumber tidak dipakai.
 Yang tidak diperiksa: kebenaran klaim, ketepatan statistik, dan apakah sumber mendukung kalimatnya.
 """
 import re, sys
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from paper import baca, bagian, kata
+from paper import JENIS, baca, bagian, kata
 
 SITASI = re.compile(r"(?<![\w.])@([A-Za-z0-9_][\w:.#$%&+?<>~/-]*)")
 # Persen, desimal, dan bilangan 2 digit ke atas. Satu digit dilewati: terlalu sering berupa hitungan biasa.
@@ -44,6 +44,17 @@ def angka(t):
                 if not re.fullmatch(r"(19|20)\d\d", n): yield n
 
 
+def huruf(t):
+    return " ".join(re.findall(r"\w+", t.lower()))
+
+
+def kutipan(t):
+    """Blok > "..." (P3) tanpa sitasi: teks tanpa keterangan penutur di ujungnya."""
+    for blok in re.findall(r"(?:^>.*\n?)+", bersih(t), re.M):
+        q = " ".join(b.lstrip("> ").strip() for b in blok.splitlines()).strip()
+        if q and not SITASI.search(q): yield re.sub(r"\s*\([^()]*\)[.\s]*$", "", q)
+
+
 def periksa(folder, final=False):
     f, h = Path(folder), []
     def add(tingkat, di, pesan): h.append((tingkat, di, pesan))
@@ -58,6 +69,13 @@ def periksa(folder, final=False):
     for i, k in enumerate(p.get("klaim", []), 1):
         if not k.get("bukti"): add("ERROR", "paper.json", f"klaim {i} tanpa bukti")
         if not k.get("batas"): add("WARN", "paper.json", f"klaim {i} tanpa batas")
+        if p.get("jenis") in ("studi-kasus", "konseptual") and not k.get("tandingan"): add("WARN", "paper.json", f"klaim {i} tanpa tandingan (penjelasan lain atau bantahan terkuat)")
+    if p.get("jenis", "empiris") not in JENIS: add("ERROR", "paper.json", f"jenis '{p['jenis']}' tidak dikenal; pilihan: {', '.join(JENIS)}")
+    transkrip = [huruf(x.read_text(encoding="utf-8")) for x in sorted((f / "data/transkrip").glob("*")) if x.suffix in (".txt", ".md")]
+    for n, t in b.items():
+        for q in kutipan(t):
+            potong = [f" {huruf(x)} " for x in re.split(r"\[?(?:\.{3}|…)\]?", q) if huruf(x)]
+            if not any(all(x in f" {s} " for x in potong) for s in transkrip): add("ERROR", n, f"kutipan tidak ada di data/transkrip: {q[:60]}")
     if b:
         for x in ("klaim", "kerangka"):
             if not p.get("disetujui", {}).get(x): add(wajib, "paper.json", f"{x} belum disetujui pengguna")
@@ -88,7 +106,7 @@ def periksa(folder, final=False):
         if not a.get("asal") or not (f / a["asal"]).is_file(): add("ERROR", "angka.json", f"{a.get('nilai')}: berkas asal tidak ada ({a.get('asal') or 'kosong'})")
     pilih = lambda *kata2: {n: t for n, t in b.items() if any(x in n.lower() for x in kata2)}
     abstrak = pilih("abstrak", "abstract")
-    for n, t in {**pilih("hasil", "result"), **abstrak}.items():
+    for n, t in {**pilih("hasil", "result", "temuan", "finding", "kasus"), **abstrak}.items():
         for a in dict.fromkeys(angka(t)):
             if a not in tahu: add("ERROR", n, f"angka {a} tanpa asal di angka.json")
     isi = {a for n, t in b.items() if n not in abstrak for a in angka(t)}

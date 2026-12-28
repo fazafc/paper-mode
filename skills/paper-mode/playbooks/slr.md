@@ -2,7 +2,7 @@
 
 Pakai bersama `mulai.md` dan `pustaka.md`. PRISMA 2020 adalah panduan pelaporan, bukan bukti bahwa metodenya kuat.
 
-1. `paper.py mulai <folder>`, lalu `prisma.py mulai <folder>`. Satu folder per SLR. Dua SLR yang bertetangga tidak berbagi log, walau DOI-nya boleh sama.
+1. `paper.py mulai <folder> slr`, lalu `prisma.py mulai <folder>`. Satu folder per SLR. Dua SLR yang bertetangga tidak berbagi log, walau DOI-nya boleh sama.
 2. **Gerbang kebaruan.** Buat `kebaruan.md`: tabel SLR terdahulu (tahun, basis data, rentang, populasi, kerangka, jumlah studi, celah) melawan rancangan ini, dengan sumber tiap sel. Kalau SLR lama sudah menjawab pertanyaannya, ubah pertanyaannya. Mengganti negara atau judul saja bukan kebaruan.
 3. **Protokol** di `protokol.md`, dibekukan sebelum pencarian: pertanyaan, basis data, kueri, rentang, bahasa, kriteria masuk dan keluar, cara menilai mutu, cara sintesis. Perubahan sesudahnya dicatat sebagai penyimpangan bertanggal. Jangan mengarang nomor registrasi.
 4. **Uji kueri** terhadap artikel kunci yang seharusnya tertangkap. Yang lolos dari kueri berarti kuerinya diperbaiki, bukan artikelnya diselipkan.

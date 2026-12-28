@@ -1,6 +1,6 @@
 # Naskah
 
-Satu berkas per bagian di `bagian/`, Markdown, sitasi `[@kunci]`. Urutan menulis: Metode, Hasil, Pembahasan, Pendahuluan, Abstrak, Judul.
+Satu berkas per bagian di `bagian/`, Markdown, sitasi `[@kunci]`. Urutan menulis untuk riset berdata: Metode, Hasil, Pembahasan, Pendahuluan, Abstrak, Judul. Konseptual: Argumen, Landasan, Implikasi, Pendahuluan, Abstrak. Tuntutan khusus tiap jenis ada di `jenis.md`.
 
 | Bagian | Tugasnya | Jebakan |
 |---|---|---|

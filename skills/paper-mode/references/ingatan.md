@@ -11,6 +11,8 @@
   skrining.csv    khusus SLR: keputusan dua penilai, asal angka PRISMA
   bagian/*.md     naskah, digabung menurut nama berkas
   data/           berkas asal angka
+  data/transkrip/ transkrip anonim, asal kutipan partisipan
+  bimbingan.md    khusus skripsi: keputusan pembimbing bertanggal
   hasil/          buatan skrip, jangan diedit
 ```
 
@@ -27,9 +29,9 @@
   "aturan": [{"pola": "\\bobyek\\b", "ganti": "Pakai objek."}]
 }
 ```
-`jenis`: `empiris`, `konseptual`, atau `slr`. Pada `slr`, `cek.py --final` juga menjalankan `prisma.py`.
+`jenis`: lihat `playbooks/jenis.md`; menentukan isi bawaan `bagian_wajib`, `pernyataan_wajib`, dan `batas_kata`. `tandingan` pada klaim: penjelasan lain atau bantahan terkuat, untuk studi kasus dan konseptual. Pada `slr`, `cek.py --final` juga menjalankan `prisma.py`.
 
-`bagian_wajib` dicocokkan dengan nama berkas (`03-metode.md`). `pernyataan_wajib` dicocokkan dengan teks naskah; untuk naskah Inggris, tulis versi Inggrisnya. Untuk tinjauan pustaka atau paper konseptual, sesuaikan `bagian_wajib`.
+`bagian_wajib` dicocokkan dengan nama berkas (`03-metode.md`). `pernyataan_wajib` dicocokkan dengan teks naskah; untuk naskah Inggris, tulis versi Inggrisnya. Nama berkas boleh tetap Indonesia walau naskahnya Inggris.
 
 `bacaan.json`
 ```json

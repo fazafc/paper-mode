@@ -1,20 +1,31 @@
 #!/usr/bin/env python3
 """Ingatan paper: mulai, status, rakit.
 
-paper.py mulai <folder>    buat folder paper; berkas yang sudah ada tidak ditimpa
+paper.py mulai <folder> [jenis]   buat folder paper; berkas yang sudah ada tidak ditimpa
+paper.py jenis <folder> <jenis>   ganti jenis; daftar yang diubah pengguna tidak ditimpa
 paper.py status <folder>   posisi sekarang dan langkah berikutnya
 paper.py rakit <folder>    gabungkan bagian/ menjadi hasil/paper.docx (butuh pandoc)
+
+Jenis: empiris, kualitatif, studi-kasus, konseptual, slr, skripsi. Lihat playbooks/jenis.md.
 """
 import json, re, subprocess, sys
 from pathlib import Path
+
+UMUM = ["konflik kepentingan", "ketersediaan data", "penggunaan AI"]
+JENIS = {
+    "empiris": {"bagian_wajib": ["abstrak", "pendahuluan", "metode", "hasil", "pembahasan"], "pernyataan_wajib": UMUM, "batas_kata": 6000},
+    "kualitatif": {"bagian_wajib": ["abstrak", "pendahuluan", "metode", "temuan", "pembahasan"], "pernyataan_wajib": UMUM + ["izin etik"], "batas_kata": 8000},
+    "studi-kasus": {"bagian_wajib": ["abstrak", "pendahuluan", "metode", "kasus", "temuan", "pembahasan"], "pernyataan_wajib": UMUM + ["izin organisasi"], "batas_kata": 8000},
+    "konseptual": {"bagian_wajib": ["abstrak", "pendahuluan", "landasan", "argumen", "implikasi"], "pernyataan_wajib": ["konflik kepentingan", "penggunaan AI"], "batas_kata": 8000},
+    "slr": {"bagian_wajib": ["abstrak", "pendahuluan", "metode", "hasil", "pembahasan"], "pernyataan_wajib": UMUM, "batas_kata": 8000},
+    "skripsi": {"bagian_wajib": ["abstrak", "pendahuluan", "tinjauan", "metode", "hasil", "kesimpulan"], "pernyataan_wajib": ["penggunaan AI"], "batas_kata": 20000},
+}
 
 AWAL = {
     "judul": "", "penulis": [], "bahasa": "id", "jenis": "empiris", "tujuan": "",
     "pertanyaan": "", "kontribusi": "", "klaim": [],
     "disetujui": {"klaim": False, "kerangka": False},
-    "batas_kata": 6000, "batas_abstrak": 250,
-    "bagian_wajib": ["abstrak", "pendahuluan", "metode", "hasil", "pembahasan"],
-    "pernyataan_wajib": ["konflik kepentingan", "ketersediaan data", "penggunaan AI"],
+    "batas_abstrak": 250, **JENIS["empiris"],
     "aturan": [],
 }
 
@@ -37,12 +48,26 @@ def kata(teks):
     return len(re.findall(r"\w+(?:[-.,]\w+)*", teks))
 
 
-def mulai(folder):
+def ganti_jenis(folder, jenis):
+    """Terapkan susunan bawaan jenis itu, kecuali pada kunci yang sudah diubah pengguna."""
+    p = baca(folder, "paper.json", {})
+    lama = JENIS.get(p.get("jenis"), {})
+    for k, v in JENIS[jenis].items():
+        if k not in p or p[k] == lama.get(k): p[k] = v
+        elif p[k] != v: print(f"{k} dipertahankan karena sudah diubah: {p[k]}")
+    p["jenis"] = jenis
+    (Path(folder) / "paper.json").write_text(json.dumps(p, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def mulai(folder, jenis=None):
     f = Path(folder)
+    baru = not (f / "paper.json").exists()
+    if jenis and not baru: sys.exit("paper.json sudah ada; pakai paper.py jenis")
     for d in ("bagian", "data", "hasil"): (f / d).mkdir(parents=True, exist_ok=True)
     for nama, isi in (("paper.json", AWAL), ("sumber.json", []), ("bacaan.json", {}), ("angka.json", [])):
         if not (f / nama).exists():
             (f / nama).write_text(json.dumps(isi, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    if jenis: ganti_jenis(f, jenis)
     if not (f / "pustaka.md").exists():
         (f / "pustaka.md").write_text("# Catatan pencarian\n\n| Tanggal | Basis data | Kata kunci | Rentang | Hasil |\n|---|---|---|---|---|\n", encoding="utf-8")
 
@@ -66,7 +91,7 @@ def status(folder):
     from cek import periksa
     p, b = baca(folder, "paper.json", {}), bagian(folder)
     bacaan = baca(folder, "bacaan.json", {})
-    print(f"{p.get('judul') or '(belum berjudul)'} | {p.get('tujuan') or 'tujuan belum ada'}")
+    print(f"{p.get('judul') or '(belum berjudul)'} | {p.get('jenis')} | {p.get('tujuan') or 'tujuan belum ada'}")
     for n, t in b.items(): print(f"  {n}: {kata(t)} kata, {t.count('[KONFIRMASI') + t.count('[PENDING')} KONFIRMASI")
     print(f"Total {sum(map(kata, b.values()))} dari {p.get('batas_kata', '?')} kata")
     tingkat = [v.get("dibaca", "belum") for v in bacaan.values()]
@@ -98,6 +123,8 @@ def rakit(folder):
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 3 or sys.argv[1] not in ("mulai", "status", "rakit"): sys.exit(__doc__)
-    if sys.argv[1] != "mulai" and not (Path(sys.argv[2]) / "paper.json").exists(): sys.exit("paper.json tidak ada; jalankan paper.py mulai")
-    {"mulai": mulai, "status": status, "rakit": rakit}[sys.argv[1]](sys.argv[2])
+    a = sys.argv[1:]
+    fungsi = {("mulai", 2): mulai, ("mulai", 3): mulai, ("jenis", 3): ganti_jenis, ("status", 2): status, ("rakit", 2): rakit}.get((a[0] if a else "", len(a)))
+    if not fungsi or len(a) == 3 and a[2] not in JENIS: sys.exit(__doc__)
+    if a[0] != "mulai" and not (Path(a[1]) / "paper.json").exists(): sys.exit("paper.json tidak ada; jalankan paper.py mulai")
+    fungsi(*a[1:])

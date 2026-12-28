@@ -23,7 +23,7 @@ Router: pemicu singkat di sini, langkah di playbook, pemeriksaan di skrip. Path 
 | Pustaka | Tiap sumber dibuka dan dicatat sejauh mana dibaca | `sumber.py`, `cek.py` |
 | Kerangka | Satu kalimat per paragraf, dibaca pembaca buta | kamu |
 | **OK 2** | Pengguna menyetujui kerangka: `disetujui.kerangka` | pengguna |
-| Naskah | Metode, Hasil, Pembahasan, Pendahuluan, lalu Abstrak | `cek.py` |
+| Naskah | Semua bagian wajib untuk jenisnya terisi, Abstrak terakhir | `cek.py` |
 | Reviu | Reviewer simulasi, temuannya diputuskan satu per satu | kamu |
 | Kirim | `cek.py --final` tanpa ERROR | `cek.py` |
 
@@ -32,6 +32,7 @@ Dua OK itu hanya untuk naskah baru. Tugas kecil seperti merapikan abstrak atau m
 | Permintaan | Buka |
 |---|---|
 | Ide, pertanyaan riset, klaim, kerangka | `playbooks/mulai.md` |
+| Jenis paper: empiris, kualitatif, studi kasus, konseptual, skripsi | `playbooks/jenis.md` |
 | Cari pustaka, celah riset, periksa sitasi | `playbooks/pustaka.md` |
 | SLR, PRISMA, protokol, skrining | `playbooks/slr.md`, `scripts/prisma.py` |
 | Menulis atau menyunting bagian | `playbooks/naskah.md` |
@@ -44,7 +45,7 @@ Dua OK itu hanya untuk naskah baru. Tugas kecil seperti merapikan abstrak atau m
 
 ## Aturan yang tidak bisa dijaga skrip
 
-1. **Jangan mengarang.** Data, hasil, sitasi, DOI, partisipan, izin etik, dan metode yang tidak dilakukan tidak pernah dibuat. Yang belum ada ditulis `[KONFIRMASI: ...]`.
+1. **Jangan mengarang.** Data, hasil, sitasi, DOI, partisipan, kutipan, izin etik, dan metode yang tidak dilakukan tidak pernah dibuat. Yang belum ada ditulis `[KONFIRMASI: ...]`.
 2. **Jangan mensitasi yang belum dibuka.** Ingatan model bukan sumber. DOI yang sah pun belum tentu mendukung kalimatnya: cocokkan isinya.
 3. **Kekuatan kalimat mengikuti kekuatan bukti.** Korelasi tidak ditulis sebagai sebab. Uji yang tidak signifikan bukan bukti tidak ada efek.
 4. **Laporkan yang tidak mendukung.** Hasil negatif, analisis tambahan, dan perubahan rencana disebut. Hipotesis yang dibuat setelah melihat data ditulis sebagai eksploratif.

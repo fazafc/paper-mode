@@ -4,7 +4,7 @@ import json, shutil, subprocess, sys, tempfile
 from pathlib import Path
 R = Path(__file__).resolve().parent.parent; sys.path.insert(0, str(R / "scripts"))
 from cek import periksa
-from paper import langkah, mulai
+from paper import JENIS, ganti_jenis, langkah, mulai
 from sumber import nilai
 
 B = {
@@ -97,7 +97,39 @@ for nama, arg, harap in [
     h = periksa(slr(**arg), final=True); lapor(nama, any(t == "ERROR" and harap in m for t, _, m in h), h)
 lapor("penanda PENDING", any("PENDING" in m for _, _, m in periksa(buat(ganti=plus("03-metode", "[PENDING: 77 studi]")))))
 
-import io, sumber, urllib.error
+TR = "P3: Saya takut salah, jadi saya tunda dulu. Besoknya lupa.\n"
+KOSONG = {n: None for n in B}
+def susun(jenis, temuan="Pemilik menunda.", klaim=None):
+    """Naskah lengkap untuk satu jenis, dari susunan bawaannya."""
+    j = JENIS[jenis]
+    g = {f"{i:02d}-{w}": f"# {w}\n\nIsi bagian.\n" for i, w in enumerate(j["bagian_wajib"], 10)}
+    g["20-pernyataan"] = "Pendahuluan memakai [@sari2020]. " + ". ".join(j["pernyataan_wajib"])
+    for n in g:
+        if "temuan" in n: g[n] = f"# Temuan\n\n{temuan}\n"
+    f = buat(ganti={**KOSONG, **g}, p={"jenis": jenis, **j, "klaim": klaim or [{"isi": "a", "bukti": "b", "batas": "c", "tandingan": "d"}]})
+    (f / "data/transkrip").mkdir(); (f / "data/transkrip/p3.txt").write_text(TR)
+    return f
+for j in JENIS:
+    if j != "slr": h = periksa(susun(j), final=True); lapor(f"jenis {j} bersih", not h, h)
+for nama, q, ok in [("kutipan persis", '> "Saya takut salah, jadi saya tunda dulu." (P3)', True),
+                    ("kutipan dipotong", '> "Saya takut salah [...] Besoknya lupa." (P3)', True),
+                    ("kutipan dua baris", '> "Saya takut salah,\n> jadi saya tunda dulu." (P3)', True),
+                    ("kutipan dikarang", '> "Saya sangat senang memakai aplikasi." (P3)', False),
+                    ("kutipan penggalan kata", '> "aya takut salah" (P3)', False),
+                    ("kutipan dari pustaka", '> "Antrean itu mahal" [@sari2020]', True)]:
+    h = periksa(susun("kualitatif", q), final=True); lapor(nama, (not h) if ok else any("data/transkrip" in m for _, _, m in h), h)
+lapor("angka di temuan tanpa asal", any("31%" in m for _, _, m in periksa(susun("studi-kasus", "Naik 31%."))))
+for j in ("studi-kasus", "konseptual"): lapor(f"{j} tanpa tandingan", any("tandingan" in m for _, _, m in periksa(susun(j, klaim=[{"isi": "a", "bukti": "b", "batas": "c"}]))))
+lapor("jenis tidak dikenal", any("tidak dikenal" in m for _, _, m in periksa(buat(p={"jenis": "esai"}))))
+import contextlib, io
+f = Path(tempfile.mkdtemp()) / "j"; mulai(f, "konseptual"); d = json.loads((f / "paper.json").read_text())
+lapor("mulai dengan jenis", "argumen" in d["bagian_wajib"] and d["jenis"] == "konseptual")
+d["batas_kata"] = 4321; (f / "paper.json").write_text(json.dumps(d))
+with contextlib.redirect_stdout(io.StringIO()): ganti_jenis(f, "kualitatif")
+d = json.loads((f / "paper.json").read_text())
+lapor("ganti jenis menjaga pilihan pengguna", d["batas_kata"] == 4321 and "temuan" in d["bagian_wajib"], d)
+
+import sumber, urllib.error
 from unittest import mock
 batas = urllib.error.HTTPError("", 429, "", {}, None)
 with mock.patch.object(sumber.time, "sleep"), mock.patch.object(sumber.urllib.request, "urlopen", side_effect=[batas, batas, io.BytesIO(b'{"message": {"title": ["A"]}}')]):

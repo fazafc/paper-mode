@@ -6,11 +6,11 @@ prisma.py cek <folder>     periksa log dan cetak alur; keluar 1 kalau ada ERROR
 
 Isi kolom: playbooks/slr.md.
 """
-import csv, json, re, sys
+import csv, re, sys
 from collections import Counter
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from paper import baca
+from paper import baca, ganti_jenis
 
 CARI = ["basis", "tanggal", "kueri", "filter", "jumlah", "berkas"]
 SARING = ["id", "doi", "judul", "asal", "duplikat_dari", "penilai_1", "awal_1", "penilai_2", "awal_2", "awal",
@@ -34,8 +34,7 @@ def mulai(folder):
     f = Path(folder)
     for nama, kolom in (("pencarian.csv", CARI), ("skrining.csv", SARING)):
         if not (f / nama).exists(): (f / nama).write_text(",".join(kolom) + "\n", encoding="utf-8")
-    p = baca(f, "paper.json", {}); p["jenis"] = "slr"
-    (f / "paper.json").write_text(json.dumps(p, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    ganti_jenis(f, "slr")
 
 
 def periksa(folder):

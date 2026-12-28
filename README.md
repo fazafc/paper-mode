@@ -5,6 +5,8 @@ Skill Claude Code untuk menulis paper ilmiah bersama penulisnya, dari pertanyaan
 Status: **baseline**. Skripnya diuji dengan paper contoh buatan, belum dengan paper sungguhan.
 
 - **Klaim dulu, kalimat belakangan.** Tiap klaim menunjuk bukti dan batasnya, dan disetujui penulis sebelum naskah ditulis.
+- **Enam jenis paper.** Empiris, kualitatif, studi kasus, konseptual, SLR, dan skripsi/tesis, masing-masing dengan susunan dan pemeriksaannya.
+- **Kutipan partisipan dicocokkan** dengan transkripnya, supaya tidak ada yang dikarang.
 - **Referensi diperiksa.** Metadata diambil dari Crossref lewat DOI. DOI yang tidak ada, judul yang tidak cocok, dan artikel yang ditarik ditandai.
 - **Tidak mensitasi yang belum dibaca.** Tiap sumber dicatat: penuh, abstrak, atau belum.
 - **Angka punya asal.** Angka di Hasil dan Abstrak harus terdaftar bersama berkas datanya.
@@ -27,7 +29,7 @@ Butuh Python 3. `pandoc` hanya untuk membuat Word. Di Claude Code, ketik `/paper
 
 | Perintah | Guna |
 |---|---|
-| `paper.py mulai / status / rakit <folder>` | Membuat folder paper, melihat langkah berikutnya, membuat Word |
+| `paper.py mulai / jenis / status / rakit <folder>` | Membuat folder paper, memilih jenisnya, melihat langkah berikutnya, membuat Word |
 | `sumber.py tambah <folder> <kunci> <doi>` | Menambah referensi dari Crossref |
 | `sumber.py cek <folder>` | Memeriksa semua DOI |
 | `prisma.py mulai / cek <folder>` | Log SLR dan hitungan alur PRISMA |
