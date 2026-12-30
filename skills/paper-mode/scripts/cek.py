@@ -118,6 +118,9 @@ def periksa(folder, final=False):
     total = sum(kata(t) for t in b.values())
     if p.get("batas_kata") and total > p["batas_kata"]: add(wajib, "bagian", f"{total} kata, batas {p['batas_kata']}")
     if final:
+        if (f / "jejak.tsv").exists():
+            import jejak
+            h += jejak.periksa(f)
         if p.get("jenis") == "slr":
             import prisma
             h += prisma.periksa(f)[0]

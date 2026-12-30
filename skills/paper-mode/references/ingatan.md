@@ -6,6 +6,7 @@
   sumber.json     metadata pustaka, format CSL-JSON
   bacaan.json     sejauh mana tiap sumber dibaca dan temuannya
   angka.json      asal tiap angka hasil penelitian sendiri
+  jejak.tsv       semua analisis yang dijalankan, hanya ditambah lewat jejak.py
   pustaka.md      catatan pencarian
   pencarian.csv   khusus SLR: log pencarian per basis data
   skrining.csv    khusus SLR: keputusan dua penilai, asal angka PRISMA

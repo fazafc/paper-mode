@@ -15,6 +15,7 @@ Satu berkas per bagian di `bagian/`, Markdown, sitasi `[@kunci]`. Urutan menulis
 2. Tiap angka hasil penelitian sendiri didaftarkan di `angka.json` dengan berkas asalnya. Salin dari berkas, jangan dari obrolan. Bisa dihitung ulang: hitung ulang.
 3. Sebelum menulis perbandingan, pastikan kedua sisi memakai satuan, periode, dan populasi yang sama.
 4. Laporkan ukuran efek, ketidakpastian, dan jumlah sampel. Sebutkan jumlah uji yang dijalankan, bukan hanya yang berhasil.
+   Tiap uji yang dijalankan masuk `scripts/jejak.py catat`, termasuk yang hasilnya tidak mendukung. Rencananya dicatat sebelum hasilnya dilihat. Setelah ditulis di naskah: `jejak.py lapor`. `cek.py --final` menolak analisis yang tercatat tetapi tidak dilaporkan.
 5. Baca `references/gaya.md`, lalu `python3 scripts/cek.py <folder>`.
 6. Menyunting: perubahan sekecil mungkin. Angka, sitasi, istilah, dan makna tidak berubah tanpa disebut.
 

@@ -139,6 +139,23 @@ lapor("langkah pertama", "pertanyaan" in langkah(f), langkah(f))
 (f / "paper.json").write_text('{"judul": "Jangan hilang"}'); mulai(f)
 lapor("mulai tidak menimpa", "Jangan hilang" in (f / "paper.json").read_text())
 lapor("langkah terakhir", "Reviu" in langkah(buat()))
+import jejak
+def jj(*langkah):
+    f = buat()
+    with contextlib.redirect_stdout(io.StringIO()):
+        for n, *x in langkah: getattr(jejak, n)(f, *x)
+    return f
+RC, AN = ("catat", "rencana", "uji t", "dua kelompok", "", "belum"), ("catat", "analisis", "uji t", "sesuai rencana", "data/a.csv", "p = 0,40")
+h = periksa(jj(RC, AN, ("lapor", "2", "bagian/04-hasil.md")), final=True); lapor("jejak bersih", not h, h)
+for nama, l, t, harap in [("analisis tidak dilaporkan", (RC, AN), "ERROR", "belum dilaporkan"), ("analisis dibuang dengan alasan", (RC, AN, ("lapor", "2", "tidak: datanya ternyata salah")), "WARN", "Keterbatasan"),
+                          ("analisis tanpa rencana", (AN, ("lapor", "1", "bagian/04-hasil.md")), "WARN", "eksploratif")]:
+    h = periksa(jj(*l), final=True); lapor(nama, any(a == t and harap in m for a, _, m in h), h)
+for nama, ubah in [("jejak diedit", lambda t: t.replace("0,40", "0,04")), ("jejak dihapus di tengah", lambda t: "".join(b for i, b in enumerate(t.splitlines(True)) if i != 1))]:
+    f = jj(RC, AN, ("lapor", "2", "bagian/04-hasil.md")); p = f / "jejak.tsv"; p.write_text(ubah(p.read_text())); h = periksa(f, final=True); lapor(nama, any("diubah" in m for _, _, m in h), h)
+for nama, l in [("bukti analisis tidak ada", ("catat", "analisis", "x", "y", "data/z.csv", "w")), ("bukti di luar folder", ("catat", "analisis", "x", "y", "../../../../../etc/hosts", "w")), ("alasan kosong", (*AN[:3], " ", *AN[4:]))]:
+    try: jj(l); ok = False
+    except SystemExit: ok = True
+    lapor(nama, ok)
 if shutil.which("pandoc"):
     f = buat(); r = subprocess.run([sys.executable, R / "scripts/paper.py", "rakit", f], capture_output=True, text=True)
     t = subprocess.run(["pandoc", f / "hasil/paper.docx", "-t", "plain"], capture_output=True, text=True).stdout

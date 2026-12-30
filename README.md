@@ -32,6 +32,7 @@ Butuh Python 3. `pandoc` hanya untuk membuat Word. Di Claude Code, ketik `/paper
 | `paper.py mulai / jenis / status / rakit <folder>` | Membuat folder paper, memilih jenisnya, melihat langkah berikutnya, membuat Word |
 | `sumber.py tambah <folder> <kunci> <doi>` | Menambah referensi dari Crossref |
 | `sumber.py cek <folder>` | Memeriksa semua DOI |
+| `jejak.py catat / lapor / cek <folder>` | Mencatat semua analisis, dan menandai yang tidak dilaporkan |
 | `prisma.py mulai / cek <folder>` | Log SLR dan hitungan alur PRISMA |
 | `cek.py <folder> [--final]` | Memeriksa sitasi, angka, klaim, dan kelengkapan |
 

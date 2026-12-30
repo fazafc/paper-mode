@@ -36,6 +36,7 @@ Dua OK itu hanya untuk naskah baru. Tugas kecil seperti merapikan abstrak atau m
 | Cari pustaka, celah riset, periksa sitasi | `playbooks/pustaka.md` |
 | SLR, PRISMA, protokol, skrining | `playbooks/slr.md`, `scripts/prisma.py` |
 | Menulis atau menyunting bagian | `playbooks/naskah.md` |
+| Mencatat analisis yang dijalankan, termasuk yang gagal | `scripts/jejak.py` |
 | Simulasi reviewer, kritik tanpa mengubah naskah | `playbooks/reviu.md` |
 | Membalas komentar reviewer | `playbooks/revisi.md` |
 | Pilih jurnal, format, berkas akhir | `playbooks/kirim.md` |
