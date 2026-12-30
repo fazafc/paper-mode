@@ -42,6 +42,7 @@ Dua OK itu hanya untuk naskah baru. Tugas kecil seperti merapikan abstrak atau m
 | Isi `paper.json` dan berkas lain | `references/ingatan.md` |
 | Kalimat akademik yang jernih | `references/gaya.md` |
 | Asal ide, dan cara skill ini belajar | `references/asal-usul.md` |
+| Orkestrasi antarsesi, beberapa agen, antrean pekerjaan | `references/orkestrasi.md` |
 
 ## Aturan yang tidak bisa dijaga skrip
 
